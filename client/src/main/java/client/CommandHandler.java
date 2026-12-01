@@ -58,6 +58,18 @@ public class CommandHandler {
         }
     }
 
+    public Repl.State handleGameCommands(String commandInput){
+        String[] splitCommand = split(commandInput);
+        switch(splitCommand[0]){
+            case "help":
+                ConsoleOutput.helpInGame();
+                return Repl.State.IN_GAME;
+            default:
+                ConsoleOutput.invalidCommand();
+                return Repl.State.IN_GAME;
+        }
+    }
+
     private String[] split(String input){
         return input.split("\\s+");
     }

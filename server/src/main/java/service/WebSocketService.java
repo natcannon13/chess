@@ -82,7 +82,8 @@ public class WebSocketService {
         return new GameMessage(game);
     }
 
-    public GameMessage makeMove(String authToken, int gameID, ChessMove move) throws BadArgumentException, DataAccessException, InvalidMoveException, UnauthorizedException {
+    public GameMessage makeMove(String authToken, int gameID, ChessMove move) throws BadArgumentException, DataAccessException,
+            InvalidMoveException, UnauthorizedException {
         AuthData authData = authDAO.getAuth(authToken);
         if(authData == null){
             throw new UnauthorizedException("Error: unauthorized");

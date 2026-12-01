@@ -12,6 +12,7 @@ public class Repl {
         QUIT,
         SIGNED_OUT,
         SIGNED_IN,
+        IN_GAME
     }
 
     public Repl(String serverUrl){

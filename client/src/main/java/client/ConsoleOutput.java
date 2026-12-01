@@ -60,6 +60,27 @@ public class ConsoleOutput {
         printCommands(commands, descriptions);
     }
 
+    public static void helpInGame(){
+        String[] commands = {
+                "move",
+                "redraw",
+                "highlight",
+                "leave",
+                "resign",
+                "help"
+        };
+        String[] descriptions = {
+                " - makes a move. Enter the letter and number of the starting and ending square",
+                " - redraws the board",
+                " - shows legal moves. Input the letter and number of the position of the piece",
+                " - leaves the game. Does not end the game",
+                " - resigns the game, ending it",
+                " - displays this menu"
+        };
+
+        printCommands(commands, descriptions);
+    }
+
     public static void printPrompt(Repl.State state){
         System.out.print(EscapeSequences.SET_TEXT_COLOR_WHITE);
         System.out.print("[" + state.toString() + "] >>> ");
