@@ -1,7 +1,6 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
+import chess.*;
 import jakarta.websocket.WebSocketContainer;
 import model.GameData;
 
@@ -73,6 +72,8 @@ public class CommandHandler {
                 return leave();
             case "resign":
                 return resign();
+            case "move":
+                return makeMove(Arrays.copyOfRange(splitCommand, 1, splitCommand.length));
             default:
                 ConsoleOutput.invalidCommand();
                 ConsoleOutput.printPrompt(Repl.State.IN_GAME);
@@ -232,6 +233,41 @@ public class CommandHandler {
         return Repl.State.IN_GAME;
     }
 
+    private Repl.State makeMove(String[] args){
+        if(args.length < 2 || args.length > 3){
+            ConsoleOutput.printArgumentError();
+            ConsoleOutput.printPrompt(Repl.State.IN_GAME);
+            return Repl.State.IN_GAME;
+        }
+        ChessPosition start = resolvePosition(args[0]);
+        ChessPosition end = resolvePosition(args[1]);
+        if(start == null || end == null){
+            ConsoleOutput.printError("Invalid Move. Check that your positions are valid and exactly two characters.");
+            ConsoleOutput.printPrompt(Repl.State.IN_GAME);
+            return Repl.State.IN_GAME;
+        }
+        ChessMove move;
+        if(args.length == 3){
+            ChessPiece.PieceType type = resolvePromotionPiece(args[2]);
+            if(type == null){
+                ConsoleOutput.printError("Invalid promotion piece. Type the first letter of the piece.");
+                ConsoleOutput.printPrompt(Repl.State.IN_GAME);
+                return Repl.State.IN_GAME;
+            }
+            move = new ChessMove(start, end, type);
+        }
+        else{
+            move = new ChessMove(start, end, null);
+        }
+        try{
+            communicator.makeMove(move, serverFacade.getAuthToken());
+        }
+        catch (Exception e){
+            ConsoleOutput.connectionError();
+        }
+        return Repl.State.IN_GAME;
+    }
+
     private ChessGame.TeamColor resolveColor(String color){
         if(color.toLowerCase().equals("black")){
             return ChessGame.TeamColor.BLACK;
@@ -242,5 +278,41 @@ public class CommandHandler {
         else{
             return null;
         }
+    }
+
+    private ChessPosition resolvePosition(String notation){
+        if(notation.length() != 2){
+            return null;
+        }
+        notation = notation.toLowerCase();
+        int x, y;
+        switch (notation.charAt(0)) {
+            case 'a' -> x = 1;
+            case 'b' -> x = 2;
+            case 'c' -> x = 3;
+            case 'd' -> x = 4;
+            case 'e' -> x = 5;
+            case 'f' -> x = 6;
+            case 'g' -> x = 7;
+            case 'h' -> x = 8;
+            default -> x = 9;
+        }
+        y = Integer.parseInt(notation.substring(1));
+        if(x == 9 || y == 0 || y == 9){
+            return null;
+        }
+        return new ChessPosition(y, x);
+    }
+
+    private ChessPiece.PieceType resolvePromotionPiece(String notation){
+        ChessPiece.PieceType type;
+        switch (notation){
+            case "k" -> type = ChessPiece.PieceType.KNIGHT;
+            case "r" -> type = ChessPiece.PieceType.ROOK;
+            case "q" -> type = ChessPiece.PieceType.QUEEN;
+            case "b" -> type = ChessPiece.PieceType.BISHOP;
+            default -> type = null;
+        }
+        return type;
     }
 }

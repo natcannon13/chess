@@ -135,6 +135,7 @@ public class ConsoleOutput {
     }
 
     public static void renderChessBoard(ChessBoard board, ChessGame.TeamColor perspective){
+        System.out.println();
         System.out.print(EscapeSequences.SET_TEXT_COLOR_WHITE);
         if(perspective == ChessGame.TeamColor.WHITE){
             System.out.println("   a   b   c  d   e  f   g   h");
@@ -153,7 +154,13 @@ public class ConsoleOutput {
     }
 
     public static void notify(String message){
+        System.out.print(EscapeSequences.SET_TEXT_COLOR_GREEN);
         System.out.println(message);
+    }
+
+    public static void connectionError(){
+        System.out.print(EscapeSequences.SET_TEXT_COLOR_RED);
+        System.out.println("Connection Error.");
     }
 
     private static void printRow(ChessBoard board, int i, ChessGame.TeamColor perspective){

@@ -38,6 +38,30 @@ public class ChessMove {
         this.promotionPiece = promotionPiece;
     }
 
+    public String toString(){
+        String move = notatePosition(startPosition) + " to " + notatePosition(endPosition);
+        if(promotionPiece != null){
+            move = move + ", promoting a pawn to " + promotionPiece.toString();
+        }
+        return move;
+    }
+
+    private String notatePosition(ChessPosition position){
+        String notation;
+        switch (position.getColumn()){
+            case 1 -> notation = "a";
+            case 2 -> notation = "b";
+            case 3 -> notation = "c";
+            case 4 -> notation = "d";
+            case 5 -> notation = "e";
+            case 6 -> notation = "f";
+            case 7 -> notation = "g";
+            case 8 -> notation = "h";
+            default -> notation = "";
+        }
+        return notation + position.getRow();
+    }
+
     /**
      * @return ChessPosition of starting location
      */
