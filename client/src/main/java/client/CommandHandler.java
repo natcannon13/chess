@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import jakarta.websocket.WebSocketContainer;
 import model.GameData;
 
 import java.util.Arrays;
@@ -11,9 +12,11 @@ import java.util.Locale;
 public class CommandHandler {
 
     private ServerFacade serverFacade;
+    private WebSocketCommunicator communicator;
 
     public CommandHandler(String serverUrl){
         serverFacade = new ServerFacade(serverUrl);
+        communicator = new WebSocketCommunicator(serverUrl);
     }
 
     public Repl.State handlePreLogin(String commandInput){
@@ -180,9 +183,7 @@ public class CommandHandler {
         }
         try{
             serverFacade.join(color, Integer.parseInt(args[0]));
-            ChessBoard board = new ChessBoard();
-            board.resetBoard();
-            ConsoleOutput.renderChessBoard(board, color);
+            communicator.join(serverFacade.getAuthToken(), Integer.parseInt(args[0]));
         } catch (Exception e) {
             String msg = e.getMessage();
             if(msg.contains("For input string:")){
@@ -192,7 +193,7 @@ public class CommandHandler {
                 ConsoleOutput.printError(msg);
             }
         }
-        return Repl.State.SIGNED_IN;
+        return Repl.State.IN_GAME;
     }
 
     private ChessGame.TeamColor resolveColor(String color){

@@ -5,6 +5,7 @@ import chess.ChessGame;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import model.GameData;
+import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.GameMessage;
 import websocket.messages.Notification;
@@ -18,7 +19,8 @@ public class WebSocketCommunicator extends Endpoint {
 
     Session session;
     ChessGame.TeamColor color;
-    ChessGame game;
+    GameData game;
+
 
     public WebSocketCommunicator(String url){
         try{
@@ -53,9 +55,23 @@ public class WebSocketCommunicator extends Endpoint {
             }
             case LOAD_GAME -> {
                 GameMessage gameMessage = json.fromJson(message, GameMessage.class);
-                this.game = gameMessage.game().game();
-                ConsoleOutput.renderChessBoard(game.getBoard(), color);
+                this.game = gameMessage.game();
+                ConsoleOutput.renderChessBoard(game.game().getBoard(), color);
             }
         }
+    }
+
+    public void join(String authToken, int gameID){
+        UserGameCommand joinCommand = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
+        try{
+            this.session.getBasicRemote().sendText(new Gson().toJson(joinCommand));
+        }
+        catch(Exception e){
+            ConsoleOutput.printError(e.getMessage());
+        }
+    }
+
+    public void setColor(ChessGame.TeamColor color){
+        this.color = color;
     }
 }
