@@ -12,7 +12,8 @@ public class Repl {
         QUIT,
         SIGNED_OUT,
         SIGNED_IN,
-        IN_GAME
+        IN_GAME,
+        RESIGN_CONFIRMATION
     }
 
     public Repl(String serverUrl){
@@ -24,7 +25,7 @@ public class Repl {
     public void run(){
         System.out.println("Welcome to Chess. Type help to get started.");
         while (!state.equals(State.QUIT)){
-            if(!state.equals(State.IN_GAME)){
+            if(!state.equals(State.IN_GAME) && !state.equals(State.RESIGN_CONFIRMATION)){
                 ConsoleOutput.printPrompt(state);
             }
             String input = scanner.nextLine();
@@ -36,6 +37,9 @@ public class Repl {
             }
             else if (state == State.IN_GAME){
                 state = handler.handleGameCommands(input);
+            }
+            else if (state == State.RESIGN_CONFIRMATION){
+                state = handler.handleResign(input);
             }
         }
         System.exit(0);

@@ -133,6 +133,11 @@ public class ConsoleOutput {
         }
     }
 
+    public static void printResignConfirmation(){
+        System.out.print(EscapeSequences.SET_TEXT_COLOR_MAGENTA);
+        System.out.print("Are you sure you wish to resign? (y/n) > ");
+    }
+
     public static void renderChessBoard(ChessGame game, ChessGame.TeamColor perspective, ChessPosition highlight){
         ChessBoard board = game.getBoard();
         if(highlight != null) {

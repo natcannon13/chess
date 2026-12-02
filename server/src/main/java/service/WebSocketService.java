@@ -100,6 +100,9 @@ public class WebSocketService {
         if(color != chessGame.getTeamTurn()){
             throw new UnauthorizedException("Error: out of turn");
         }
+        if(chessGame.isOver()){
+            throw new UnauthorizedException("Error: game is over");
+        }
         chessGame.makeMove(move);
         gameDAO.updateGame(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame));
         return new GameMessage(game);
@@ -115,27 +118,23 @@ public class WebSocketService {
             throw new BadArgumentException("Error: bad request");
         }
         ChessGame.TeamColor color = getPlayerColor(gameID, authData.username());
+        String username;
         if(color == ChessGame.TeamColor.BLACK){
             color = ChessGame.TeamColor.WHITE;
+            username = game.whiteUsername();
         }
         else{
             color = ChessGame.TeamColor.BLACK;
+            username = game.blackUsername();
         }
         if(game.game().isInCheckmate(color)){
-            String username;
-            if(color == ChessGame.TeamColor.BLACK){
-                username = game.whiteUsername();
-            }
-            else{
-                username = game.blackUsername();
-            }
-            return " This resulted in checkmate! " + username + " wins!";
+            return username + " is now in checkmate!";
         }
         else if(game.game().isInCheck(color)){
-            return " This resulted in check.";
+            return username + " is now in check.";
         }
         else if(game.game().isInStalemate(color)){
-            return " This resulted in stalemate.";
+            return username + " is now in stalemate.";
         }
         else{
             return null;
@@ -152,7 +151,6 @@ public class WebSocketService {
         if(game == null){
             throw new BadArgumentException("Error: bad request");
         }
-        GameData newInfo;
         ChessGame chessGame = game.game();
         if(chessGame.isOver()){
             throw new BadArgumentException("Error: This game is already over!");
@@ -160,17 +158,16 @@ public class WebSocketService {
         String opponent = "";
         if(Objects.equals(game.whiteUsername(), username)){
             chessGame.endGame();
-            newInfo = new GameData(gameID, username, game.blackUsername(), game.gameName(), chessGame);
             opponent = game.blackUsername();
         }
         else if(Objects.equals(game.blackUsername(), username)){
             chessGame.endGame();
-            newInfo = new GameData(gameID, game.whiteUsername(), null, game.gameName(), chessGame);
             opponent = game.whiteUsername();
         }
         else{
             throw new UnauthorizedException("Error: observers cannot resign");
         }
+        GameData newInfo = new GameData(game.gameID(), game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame);
         gameDAO.updateGame(newInfo);
         return new Notification("Player " + username + " has resigned the game. " + opponent + " wins!");
     }
@@ -180,10 +177,10 @@ public class WebSocketService {
         if(game == null){
             throw new BadArgumentException("Error: bad request");
         }
-        if(game.blackUsername().equals(username)){
+        if(game.blackUsername() != null && game.blackUsername().equals(username)){
             return ChessGame.TeamColor.BLACK;
         }
-        else if(game.whiteUsername().equals(username)){
+        else if(game.whiteUsername() != null && game.whiteUsername().equals(username)){
             return ChessGame.TeamColor.WHITE;
         }
         else{

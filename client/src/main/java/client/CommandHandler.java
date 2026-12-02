@@ -1,12 +1,10 @@
 package client;
 
 import chess.*;
-import jakarta.websocket.WebSocketContainer;
 import model.GameData;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 public class CommandHandler {
 
@@ -71,7 +69,7 @@ public class CommandHandler {
             case "leave":
                 return leave();
             case "resign":
-                return resign();
+                return resignPrompt();
             case "move":
                 return makeMove(Arrays.copyOfRange(splitCommand, 1, splitCommand.length));
             case "redraw":
@@ -82,6 +80,20 @@ public class CommandHandler {
                 ConsoleOutput.invalidCommand();
                 ConsoleOutput.printPrompt(Repl.State.IN_GAME);
                 return Repl.State.IN_GAME;
+        }
+    }
+
+    public Repl.State handleResign(String commandInput){
+        switch(commandInput.toLowerCase()){
+            case "n":
+                ConsoleOutput.printPrompt(Repl.State.IN_GAME);
+                return Repl.State.IN_GAME;
+            case "y":
+                return resign();
+            default:
+                ConsoleOutput.printError("Invalid response.");
+                ConsoleOutput.printResignConfirmation();
+                return Repl.State.RESIGN_CONFIRMATION;
         }
     }
 
@@ -192,6 +204,11 @@ public class CommandHandler {
         return Repl.State.SIGNED_IN;
     }
 
+    private Repl.State resignPrompt(){
+        ConsoleOutput.printResignConfirmation();
+        return Repl.State.RESIGN_CONFIRMATION;
+    }
+
     private Repl.State resign(){
         try{
             communicator.resign(serverFacade.getAuthToken());
@@ -200,7 +217,6 @@ public class CommandHandler {
         }
         ConsoleOutput.printPrompt(Repl.State.IN_GAME);
         return Repl.State.IN_GAME;
-
     }
 
     private Repl.State join(String[] args){
@@ -285,6 +301,7 @@ public class CommandHandler {
             return Repl.State.IN_GAME;
         }
         communicator.highlight(resolvePosition(args[0]));
+        ConsoleOutput.printPrompt(Repl.State.IN_GAME);
         return Repl.State.IN_GAME;
     }
 
@@ -317,7 +334,12 @@ public class CommandHandler {
             case 'h' -> x = 8;
             default -> x = 9;
         }
-        y = Integer.parseInt(notation.substring(1));
+        try {
+            y = Integer.parseInt(notation.substring(1));
+        }
+        catch (Exception e){
+            return null;
+        }
         if(x == 9 || y == 0 || y == 9){
             return null;
         }
