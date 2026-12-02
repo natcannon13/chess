@@ -65,9 +65,9 @@ public class ConsoleOutput {
 
     public static void helpInGame(){
         String[] commands = {
-                "move",
+                "move <START> <END>",
                 "redraw",
-                "highlight",
+                "highlight <START>",
                 "leave",
                 "resign",
                 "help"
@@ -154,7 +154,6 @@ public class ConsoleOutput {
 
     public static void notify(String message){
         System.out.println(message);
-        printPrompt(Repl.State.IN_GAME);
     }
 
     private static void printRow(ChessBoard board, int i, ChessGame.TeamColor perspective){

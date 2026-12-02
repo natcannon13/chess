@@ -40,14 +40,18 @@ public class ServerFacade {
         String urlString = serverURL + "/user";
         var body = Map.of("username", username, "password", password, "email", email);
         var json = new Gson().toJson(body);
-        return getHttpResponse(urlString, json);
+        String response = getHttpResponse(urlString, json);
+        listGames();
+        return response;
     }
 
     public String login(String username, String password) throws Exception{
         String urlString = serverURL + "/session";
         var body = Map.of("username", username, "password", password);
         var json = new Gson().toJson(body);
-        return getHttpResponse(urlString, json);
+        String response = getHttpResponse(urlString, json);
+        listGames();
+        return response;
     }
 
     private String getHttpResponse(String urlString, String json) throws Exception {

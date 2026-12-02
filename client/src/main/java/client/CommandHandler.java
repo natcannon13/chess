@@ -13,10 +13,11 @@ public class CommandHandler {
 
     private ServerFacade serverFacade;
     private WebSocketCommunicator communicator;
+    private String serverUrl;
 
     public CommandHandler(String serverUrl){
+        this.serverUrl = serverUrl;
         serverFacade = new ServerFacade(serverUrl);
-        communicator = new WebSocketCommunicator(serverUrl);
     }
 
     public Repl.State handlePreLogin(String commandInput){
@@ -66,9 +67,13 @@ public class CommandHandler {
         switch(splitCommand[0]){
             case "help":
                 ConsoleOutput.helpInGame();
+                ConsoleOutput.printPrompt(Repl.State.IN_GAME);
                 return Repl.State.IN_GAME;
+            case "leave":
+                return leave();
             default:
                 ConsoleOutput.invalidCommand();
+                ConsoleOutput.printPrompt(Repl.State.IN_GAME);
                 return Repl.State.IN_GAME;
         }
     }
@@ -155,6 +160,7 @@ public class CommandHandler {
         }
 
         try {
+            communicator = new WebSocketCommunicator(serverUrl);
             communicator.setColor(color);
             communicator.join(serverFacade.getAuthToken(), Integer.parseInt(args[0]));
         } catch(Exception e){
@@ -165,6 +171,16 @@ public class CommandHandler {
             else {
                 ConsoleOutput.printError(msg);
             }
+        }
+        return Repl.State.IN_GAME;
+    }
+
+    private Repl.State leave(){
+        try{
+            communicator.leave(serverFacade.getAuthToken());
+            communicator = null;
+        } catch (Exception e) {
+            ConsoleOutput.printError(e.getMessage());
         }
         return Repl.State.SIGNED_IN;
     }
@@ -181,8 +197,15 @@ public class CommandHandler {
         }
         try{
             serverFacade.join(color, Integer.parseInt(args[0]));
-            communicator.setColor(color);
-            communicator.join(serverFacade.getAuthToken(), Integer.parseInt(args[0]));
+            try{
+                communicator = new WebSocketCommunicator(serverUrl);
+                communicator.setColor(color);
+                communicator.join(serverFacade.getAuthToken(), Integer.parseInt(args[0]));
+            }
+            catch (Exception e){
+                ConsoleOutput.printError(e.getMessage());
+                return Repl.State.SIGNED_IN;
+            }
         } catch (Exception e) {
             String msg = e.getMessage();
             if(msg.contains("For input string:")){
@@ -191,6 +214,7 @@ public class CommandHandler {
             else {
                 ConsoleOutput.printError(msg);
             }
+            return Repl.State.SIGNED_IN;
         }
         return Repl.State.IN_GAME;
     }

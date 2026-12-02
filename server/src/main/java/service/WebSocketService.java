@@ -47,7 +47,7 @@ public class WebSocketService {
             return new Notification("Observer " + username + " has left the game.");
         }
         gameDAO.updateGame(newInfo);
-        return new Notification("Player " + username + "has left the game.");
+        return new Notification("Player " + username + " has left the game.");
     }
 
     public Notification joinNotification(String authToken, int gameID) throws DataAccessException, BadArgumentException {
