@@ -74,6 +74,8 @@ public class CommandHandler {
                 return resign();
             case "move":
                 return makeMove(Arrays.copyOfRange(splitCommand, 1, splitCommand.length));
+            case "redraw":
+                return redraw();
             default:
                 ConsoleOutput.invalidCommand();
                 ConsoleOutput.printPrompt(Repl.State.IN_GAME);
@@ -265,6 +267,12 @@ public class CommandHandler {
         catch (Exception e){
             ConsoleOutput.connectionError();
         }
+        return Repl.State.IN_GAME;
+    }
+
+    private Repl.State redraw(){
+        communicator.redraw();
+        ConsoleOutput.printPrompt(Repl.State.IN_GAME);
         return Repl.State.IN_GAME;
     }
 

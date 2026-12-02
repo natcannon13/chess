@@ -102,6 +102,10 @@ public class WebSocketCommunicator extends Endpoint {
         }
     }
 
+    public void redraw(){
+        ConsoleOutput.renderChessBoard(game.game().getBoard(), color);
+    }
+
     public void setColor(ChessGame.TeamColor color){
         this.color = color;
     }

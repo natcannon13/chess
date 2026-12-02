@@ -122,13 +122,13 @@ public class WebSocketService {
             color = ChessGame.TeamColor.BLACK;
         }
         if(game.game().isInCheckmate(color)){
-            return " It resulted in checkmate!";
+            return " This resulted in checkmate!";
         }
         else if(game.game().isInCheck(color)){
-            return " It resulted in check.";
+            return " This resulted in check.";
         }
         else if(game.game().isInStalemate(color)){
-            return " It resulted in stalemate.";
+            return " This resulted in stalemate.";
         }
         else{
             return null;
