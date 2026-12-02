@@ -67,7 +67,7 @@ public class WebSocketService {
         if(Objects.equals(game.blackUsername(), username)){
             color = "black";
         }
-        return new Notification("Player " + username + " joined game as " + color);
+        return new Notification("User " + username + " joined game as " + color);
     }
 
     public GameMessage loadGame(String authToken, int gameID) throws DataAccessException, UnauthorizedException, BadArgumentException {
@@ -165,7 +165,7 @@ public class WebSocketService {
             throw new UnauthorizedException("Error: observers cannot resign");
         }
         gameDAO.updateGame(newInfo);
-        return new Notification("Player " + username + "has resigned the game. " + opponent + " wins!");
+        return new Notification("Player " + username + " has resigned the game. " + opponent + " wins!");
     }
 
     public ChessGame.TeamColor getPlayerColor(int gameID, String username) throws BadArgumentException, DataAccessException {

@@ -71,6 +71,8 @@ public class CommandHandler {
                 return Repl.State.IN_GAME;
             case "leave":
                 return leave();
+            case "resign":
+                return resign();
             default:
                 ConsoleOutput.invalidCommand();
                 ConsoleOutput.printPrompt(Repl.State.IN_GAME);
@@ -183,6 +185,17 @@ public class CommandHandler {
             ConsoleOutput.printError(e.getMessage());
         }
         return Repl.State.SIGNED_IN;
+    }
+
+    private Repl.State resign(){
+        try{
+            communicator.resign(serverFacade.getAuthToken());
+        } catch (Exception e) {
+            ConsoleOutput.printError(e.getMessage());
+        }
+        ConsoleOutput.printPrompt(Repl.State.IN_GAME);
+        return Repl.State.IN_GAME;
+
     }
 
     private Repl.State join(String[] args){

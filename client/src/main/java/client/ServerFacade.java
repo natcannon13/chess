@@ -40,18 +40,14 @@ public class ServerFacade {
         String urlString = serverURL + "/user";
         var body = Map.of("username", username, "password", password, "email", email);
         var json = new Gson().toJson(body);
-        String response = getHttpResponse(urlString, json);
-        listGames();
-        return response;
+        return getHttpResponse(urlString, json);
     }
 
     public String login(String username, String password) throws Exception{
         String urlString = serverURL + "/session";
         var body = Map.of("username", username, "password", password);
         var json = new Gson().toJson(body);
-        String response = getHttpResponse(urlString, json);
-        listGames();
-        return response;
+        return getHttpResponse(urlString, json);
     }
 
     private String getHttpResponse(String urlString, String json) throws Exception {
@@ -134,6 +130,7 @@ public class ServerFacade {
     }
 
     public void join(ChessGame.TeamColor color, int id) throws Exception{
+        listGames();
         if(id < 1 || id > gameData.size()){
             throw new Exception("Error: Invalid game ID");
         }

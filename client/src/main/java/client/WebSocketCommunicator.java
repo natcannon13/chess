@@ -82,6 +82,15 @@ public class WebSocketCommunicator extends Endpoint {
         }
     }
 
+    public void resign(String authToken){
+        UserGameCommand resignCommand = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, game.gameID());
+        try{
+            this.session.getBasicRemote().sendText(new Gson().toJson(resignCommand));
+        } catch (Exception e){
+            ConsoleOutput.printError(e.getMessage());
+        }
+    }
+
     public void setColor(ChessGame.TeamColor color){
         this.color = color;
     }
