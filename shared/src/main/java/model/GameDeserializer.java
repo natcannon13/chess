@@ -5,12 +5,18 @@ import chess.ChessPiece;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializer;
+import websocket.messages.GameMessage;
 
 public class GameDeserializer {
 
     public static ChessGame deserialize(String gameJson){
         var deserializer = createDeserializer();
         return deserializer.fromJson(gameJson, ChessGame.class);
+    }
+
+    public static GameMessage deserializeData(String dataJson){
+        var deserializer = createDeserializer();
+        return deserializer.fromJson(dataJson, GameMessage.class);
     }
 
     private static Gson createDeserializer(){

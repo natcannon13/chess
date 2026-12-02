@@ -133,11 +133,10 @@ public class ConsoleOutput {
         }
     }
 
-    public static void renderChessBoard(ChessBoard board, ChessGame.TeamColor perspective, ChessPosition highlight){
+    public static void renderChessBoard(ChessGame game, ChessGame.TeamColor perspective, ChessPosition highlight){
+        ChessBoard board = game.getBoard();
         if(highlight != null) {
-            chess.ChessPiece piece = board.getPiece(highlight);
-            piece = new ChessPiece(piece.getTeamColor(), piece.getPieceType());
-            moves = (List<ChessMove>) piece.pieceMoves(board, highlight);
+            moves = (List<ChessMove>) game.validMoves(highlight);
         }
         System.out.println();
         System.out.print(EscapeSequences.SET_TEXT_COLOR_WHITE);
@@ -212,10 +211,12 @@ public class ConsoleOutput {
         ChessPosition currentPosition = new ChessPosition(i + 1, j + 1);
         ChessPiece piece = board.getPiece(currentPosition);
         boolean highlighted = false;
-        for(ChessMove m : moves){
-            if(m.getEndPosition().equals(currentPosition)){
-                highlighted = true;
-                break;
+        if(moves != null) {
+            for (ChessMove m : moves) {
+                if (m.getEndPosition().equals(currentPosition)) {
+                    highlighted = true;
+                    break;
+                }
             }
         }
         if(currentPosition.equals(startPiece)){
@@ -234,7 +235,6 @@ public class ConsoleOutput {
         else{
             System.out.print(EscapeSequences.EMPTY);
         }
-        printPrompt(Repl.State.IN_GAME);
     }
 
     private static String calculateBackgroundColor(int i, int j){
