@@ -155,10 +155,8 @@ public class CommandHandler {
         }
 
         try {
-            ChessBoard board = new ChessBoard();
-            board.resetBoard();
-            serverFacade.observe(color, Integer.parseInt(args[0]));
-            ConsoleOutput.renderChessBoard(board, color);
+            communicator.setColor(color);
+            communicator.join(serverFacade.getAuthToken(), Integer.parseInt(args[0]));
         } catch(Exception e){
             String msg = e.getMessage();
             if(msg.contains("For input string:")){
@@ -183,6 +181,7 @@ public class CommandHandler {
         }
         try{
             serverFacade.join(color, Integer.parseInt(args[0]));
+            communicator.setColor(color);
             communicator.join(serverFacade.getAuthToken(), Integer.parseInt(args[0]));
         } catch (Exception e) {
             String msg = e.getMessage();

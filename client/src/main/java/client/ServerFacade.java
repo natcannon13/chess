@@ -145,7 +145,6 @@ public class ServerFacade {
         HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
         var responseBody = new Gson().fromJson(response.body(), Map.class);
         if(response.statusCode() == 200){
-            //websocket!
         }
         else{
             throw new Exception(responseBody.get("message").toString());

@@ -59,6 +59,7 @@ public class WebSocketCommunicator extends Endpoint {
                 ConsoleOutput.renderChessBoard(game.game().getBoard(), color);
             }
         }
+        ConsoleOutput.printPrompt(Repl.State.IN_GAME);
     }
 
     public void join(String authToken, int gameID){
