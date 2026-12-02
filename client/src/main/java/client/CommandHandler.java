@@ -76,6 +76,8 @@ public class CommandHandler {
                 return makeMove(Arrays.copyOfRange(splitCommand, 1, splitCommand.length));
             case "redraw":
                 return redraw();
+            case "highlight":
+                return highlight(Arrays.copyOfRange(splitCommand, 1, splitCommand.length));
             default:
                 ConsoleOutput.invalidCommand();
                 ConsoleOutput.printPrompt(Repl.State.IN_GAME);
@@ -273,6 +275,16 @@ public class CommandHandler {
     private Repl.State redraw(){
         communicator.redraw();
         ConsoleOutput.printPrompt(Repl.State.IN_GAME);
+        return Repl.State.IN_GAME;
+    }
+
+    private Repl.State highlight(String[] args){
+        if(args.length != 1){
+            ConsoleOutput.printArgumentError();
+            ConsoleOutput.printPrompt(Repl.State.IN_GAME);
+            return Repl.State.IN_GAME;
+        }
+        communicator.highlight(resolvePosition(args[0]));
         return Repl.State.IN_GAME;
     }
 

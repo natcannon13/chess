@@ -1,9 +1,6 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import model.GameData;
 import ui.EscapeSequences;
 import websocket.messages.ErrorMessage;
@@ -13,6 +10,8 @@ import websocket.messages.Notification;
 import java.util.List;
 
 public class ConsoleOutput {
+
+    static List<ChessMove> moves = null;
 
     public static void helpPreLogin(){
         String[] commands = {
@@ -134,23 +133,29 @@ public class ConsoleOutput {
         }
     }
 
-    public static void renderChessBoard(ChessBoard board, ChessGame.TeamColor perspective){
+    public static void renderChessBoard(ChessBoard board, ChessGame.TeamColor perspective, ChessPosition highlight){
+        if(highlight != null) {
+            chess.ChessPiece piece = board.getPiece(highlight);
+            piece = new ChessPiece(piece.getTeamColor(), piece.getPieceType());
+            moves = (List<ChessMove>) piece.pieceMoves(board, highlight);
+        }
         System.out.println();
         System.out.print(EscapeSequences.SET_TEXT_COLOR_WHITE);
         if(perspective == ChessGame.TeamColor.WHITE){
             System.out.println("   a   b   c  d   e  f   g   h");
             for(int i = 7; i >= 0 ; i--){
-                printRow(board, i, perspective);
+                printRow(board, i, perspective, highlight);
             }
             System.out.println("   a   b   c  d   e  f   g   h");
         }
         else{
             System.out.println("   h   g   f  e   d  c   b   a");
             for(int i = 0; i < 8; i++){
-                printRow(board, i, perspective);
+                printRow(board, i, perspective, highlight);
             }
             System.out.println("   h   g   f  e   d  c   b   a");
         }
+        moves = null;
     }
 
     public static void notify(String message){
@@ -163,17 +168,27 @@ public class ConsoleOutput {
         System.out.println("Connection Error.");
     }
 
-    private static void printRow(ChessBoard board, int i, ChessGame.TeamColor perspective){
+    private static void printRow(ChessBoard board, int i, ChessGame.TeamColor perspective, ChessPosition highlight){
         System.out.print(EscapeSequences.SET_TEXT_COLOR_WHITE);
         System.out.print(i + 1 + " ");
         if(perspective == ChessGame.TeamColor.WHITE){
             for(int j = 0; j < 8; j++){
-                printCharacter(board, i, j);
+                if(highlight == null) {
+                    printCharacter(board, i, j);
+                }
+                else{
+                    printCharacterHighlight(board, i, j, highlight);
+                }
             }
         }
         else{
             for(int j = 7; j >= 0; j--){
-                printCharacter(board, i, j);
+                if(highlight == null) {
+                    printCharacter(board, i, j);
+                }
+                else{
+                    printCharacterHighlight(board, i, j, highlight);
+                }
             }
         }
         System.out.print(EscapeSequences.RESET_BG_COLOR);
@@ -193,11 +208,47 @@ public class ConsoleOutput {
         }
     }
 
+    private static void printCharacterHighlight(ChessBoard board, int i, int j, ChessPosition startPiece){
+        ChessPosition currentPosition = new ChessPosition(i + 1, j + 1);
+        ChessPiece piece = board.getPiece(currentPosition);
+        boolean highlighted = false;
+        for(ChessMove m : moves){
+            if(m.getEndPosition().equals(currentPosition)){
+                highlighted = true;
+                break;
+            }
+        }
+        if(currentPosition.equals(startPiece)){
+            System.out.print(EscapeSequences.SET_BG_COLOR_YELLOW);
+        }
+        else if(highlighted){
+            System.out.print(calculateHighlightBackgroundColor(i, j));
+        }
+        else{
+            System.out.print(calculateBackgroundColor(i, j));
+        }
+        if(piece != null){
+            System.out.print(calculatePieceColor(piece));
+            System.out.print(calculatePiece(piece));
+        }
+        else{
+            System.out.print(EscapeSequences.EMPTY);
+        }
+        printPrompt(Repl.State.IN_GAME);
+    }
+
     private static String calculateBackgroundColor(int i, int j){
         if((i + j) % 2 == 0){
             return EscapeSequences.SET_BG_COLOR_BLACK;
         }
         return EscapeSequences.SET_BG_COLOR_WHITE;
+    }
+
+    private static String calculateHighlightBackgroundColor(int i, int j){
+        if((i + j) % 2 == 0){
+            return EscapeSequences.SET_BG_COLOR_DARK_GREEN;
+        }
+        return EscapeSequences.SET_BG_COLOR_GREEN;
     }
 
     private static String calculatePieceColor(ChessPiece piece){

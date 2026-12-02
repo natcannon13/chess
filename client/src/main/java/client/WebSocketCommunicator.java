@@ -3,6 +3,7 @@ package client;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPosition;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import model.GameData;
@@ -58,7 +59,7 @@ public class WebSocketCommunicator extends Endpoint {
             case LOAD_GAME -> {
                 GameMessage gameMessage = json.fromJson(message, GameMessage.class);
                 this.game = gameMessage.game();
-                ConsoleOutput.renderChessBoard(game.game().getBoard(), color);
+                ConsoleOutput.renderChessBoard(game.game().getBoard(), color, null);
             }
         }
         ConsoleOutput.printPrompt(Repl.State.IN_GAME);
@@ -103,7 +104,11 @@ public class WebSocketCommunicator extends Endpoint {
     }
 
     public void redraw(){
-        ConsoleOutput.renderChessBoard(game.game().getBoard(), color);
+        ConsoleOutput.renderChessBoard(game.game().getBoard(), color, null);
+    }
+
+    public void highlight(ChessPosition position){
+        ConsoleOutput.renderChessBoard(game.game().getBoard(), color, position);
     }
 
     public void setColor(ChessGame.TeamColor color){
