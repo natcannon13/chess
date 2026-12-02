@@ -8,6 +8,7 @@ import com.google.gson.JsonDeserializer;
 import dataaccess.DataAccessException;
 import dataaccess.GameDAO;
 import model.GameData;
+import model.GameDeserializer;
 
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -95,7 +96,7 @@ public class SQLGameDAO implements GameDAO {
                     String whiteUsername = rs.getString("whiteUsername");
                     String blackUsername = rs.getString("blackUsername");
                     String gameName = rs.getString("gameName");
-                    ChessGame game = deserialize(rs.getString("game"));
+                    ChessGame game = GameDeserializer.deserialize(rs.getString("game"));
                     return new GameData(gameID, whiteUsername, blackUsername, gameName, game);
                 }
                 return null;
@@ -117,7 +118,7 @@ public class SQLGameDAO implements GameDAO {
                     String whiteUsername = rs.getString("whiteUsername");
                     String blackUsername = rs.getString("blackUsername");
                     String gameName = rs.getString("gameName");
-                    ChessGame game = deserialize(rs.getString("game"));
+                    ChessGame game = GameDeserializer.deserialize(rs.getString("game"));
                     gameList.add(new GameData(gameID, whiteUsername, blackUsername, gameName, game));
                 }
             }
@@ -143,27 +144,8 @@ public class SQLGameDAO implements GameDAO {
         }
     }
 
-    public ChessGame deserialize(String gameJson){
-        var deserializer = createDeserializer();
-        return deserializer.fromJson(gameJson, ChessGame.class);
-    }
-
     public String serialize(ChessGame game){
         var serializer = new Gson();
         return serializer.toJson(game);
-    }
-
-    private static Gson createDeserializer(){
-        GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(ChessPiece.class, (JsonDeserializer<ChessPiece>)(el, type, ctx) -> {
-            ChessPiece chessPiece = null;
-            if(el.isJsonObject()){
-                ChessPiece.PieceType pieceType = ctx.deserialize(el.getAsJsonObject().get("type"), ChessPiece.PieceType.class);
-                ChessGame.TeamColor color = ctx.deserialize(el.getAsJsonObject().get("pieceColor"), ChessGame.TeamColor.class);
-                chessPiece = new ChessPiece(color, pieceType);
-            }
-            return chessPiece;
-        });
-        return gsonBuilder.create();
     }
 }

@@ -3,6 +3,7 @@ package dataaccess.sql;
 import chess.ChessGame;
 import dataaccess.DataAccessException;
 import model.GameData;
+import model.GameDeserializer;
 import org.junit.jupiter.api.*;
 
 import java.util.List;
@@ -36,7 +37,7 @@ public class GameDAOTest {
     public void deserialize(){
         ChessGame game = new ChessGame();
         String serialized = gameDAO.serialize(game);
-        ChessGame deserialized = gameDAO.deserialize(serialized);
+        ChessGame deserialized = GameDeserializer.deserialize(serialized);
         Assertions.assertEquals(game, deserialized);
     }
 

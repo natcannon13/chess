@@ -6,6 +6,9 @@ import chess.ChessPiece;
 import chess.ChessPosition;
 import model.GameData;
 import ui.EscapeSequences;
+import websocket.messages.ErrorMessage;
+import websocket.messages.GameMessage;
+import websocket.messages.Notification;
 
 import java.util.List;
 
@@ -147,6 +150,11 @@ public class ConsoleOutput {
             }
             System.out.println("   h   g   f  e   d  c   b   a");
         }
+    }
+
+    public static void notify(String message){
+        System.out.println(message);
+        printPrompt(Repl.State.IN_GAME);
     }
 
     private static void printRow(ChessBoard board, int i, ChessGame.TeamColor perspective){
